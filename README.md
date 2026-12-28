@@ -83,6 +83,8 @@ python3 scripts/build.py \
   --base-source /path/to/indago-rs/dataset/betting/domains.txt
 ```
 
+Pass `--gzip` when building locally for `indago-rs serve` so `full/*.txt.gz` sidecars are written alongside the plain files for native `Content-Encoding: gzip` streaming without a reverse proxy. Keep `.gz` sidecars out of Git because GitHub raw already serves gzip transport automatically.
+
 The script normalizes hostnames, removes comments and duplicates, sorts output alphabetically, and writes `curated/` and `full/` in all three formats with matching `Count` and `Last updated` headers.
 
 Note for maintainers: `full/hosts.txt` is 59.5 MiB, which is below GitHub's 100 MiB file limit but above the 50 MiB advisory warning threshold. Avoid frequent commits of `full/` on normal history if repository size becomes an issue, or move `full/` snapshots to GitHub Releases or squashed pushes when automating updates.

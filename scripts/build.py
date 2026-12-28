@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import gzip
 from pathlib import Path
 import re
 import sys
@@ -75,6 +76,18 @@ def format_header(
     return lines
 
 
+def write_gzip_sidecar(path: Path) -> None:
+    gz_path = path.with_name(path.name + ".gz")
+    tmp_path = path.with_name(path.name + ".gz.tmp")
+    with path.open("rb") as src, gzip.open(tmp_path, "wb", compresslevel=6) as dst:
+        while True:
+            chunk = src.read(64 * 1024)
+            if not chunk:
+                break
+            dst.write(chunk)
+    tmp_path.replace(gz_path)
+
+
 def write_tier(
     out_dir: Path,
     domains: list[str],
@@ -83,6 +96,7 @@ def write_tier(
     description: str,
     updated: str,
     warning: str | None = None,
+    write_gzip: bool = False,
 ) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     count = len(domains)
@@ -114,6 +128,10 @@ def write_tier(
         for d in domains:
             f.write(f"0.0.0.0 {d}\n")
 
+    if write_gzip:
+        for path in (plain_path, abp_path, hosts_path):
+            write_gzip_sidecar(path)
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -134,6 +152,11 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path(__file__).resolve().parent.parent,
         help="Output repository root directory.",
+    )
+    parser.add_argument(
+        "--gzip",
+        action="store_true",
+        help="Also write pre-compressed .gz sidecars for full/ (for native backend Content-Encoding: gzip).",
     )
     return parser.parse_args()
 
@@ -182,6 +205,7 @@ def main() -> int:
             "May contain duplicates with HaGeZi, TrustPositif, BlockListProject, "
             "and other upstream blocklists."
         ),
+        write_gzip=args.gzip,
     )
 
     overlap = len(curated_set & base_set)
