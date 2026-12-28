@@ -1,0 +1,9 @@
+# Title: Curated Indago (Hosts)
+# Tier: curated
+# Description: Domains verified and promoted by Indago. Safe to combine with HaGeZi, TrustPositif, BlockListProject, or other gambling blocklists.
+# Count: 3
+# Last updated: 281226 11:54:23 UTC
+# Homepage: https://github.com/helscape/indago-blocklist
+0.0.0.0 caritogelwoi.com
+0.0.0.0 pemain88.net
+0.0.0.0 vipterbaik.vercel.app
